@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#dce8df">
+<title>Little Faith - Angel</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f5f3ee;color:#343b35;
+ font-family:Arial,sans-serif;padding-bottom:90px
+}
+header{
+ background:#dce8df;padding:30px 23px;
+ border-radius:0 0 28px 28px
+}
+.top{font-size:11px;letter-spacing:2px;color:#64786b}
+h1{font:normal 30px Georgia;margin:18px 0 8px}
+header p{font-size:13px;color:#66756b;line-height:1.7}
+.name{color:#66836d;font-style:italic}
+main{padding:20px;max-width:600px;margin:auto}
+.page{display:none}
+.page.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.section-title{font:21px Georgia;margin:25px 0 13px}
+.card{
+ background:white;border-radius:19px;padding:20px;
+ margin-bottom:13px;box-shadow:0 4px 18px #344b3810
+}
+.feature{background:#526d5c;color:white;padding:25px;border-radius:22px}
+.feature small{color:#d5e5d8;letter-spacing:2px;font-size:10px}
+.feature h2{font:normal 23px/1.6 Georgia;margin:15px 0}
+.feature p{font-size:13px;line-height:1.8;color:#e4eee5}
+button{cursor:pointer;font-family:inherit}
+.light{
+ background:#f0eadc;color:#465b4c;border:0;
+ border-radius:13px;padding:14px;margin-top:15px
+}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.mood{
+ background:white;color:#46564b;border:1px solid #e9e9e1;
+ min-height:90px;text-align:left;padding:16px;border-radius:17px
+}
+.mood span{display:block;font-size:20px;color:#809784;margin-bottom:9px}
+.mood:active,button:active{transform:scale(.97)}
+.verse{background:#e7eee7;border-radius:20px;padding:23px;text-align:center;line-height:1.9}
+.verse blockquote{font:19px/1.7 Georgia;color:#415c49;margin:15px 0}
+.ref{font-size:11px;letter-spacing:2px;color:#758a79}
+.muted{font-size:13px;color:#7b817b;line-height:1.8}
+.action,.back{width:100%;border:0;border-radius:13px;padding:14px;margin-top:12px}
+.action{background:#526d5c;color:white}
+.back{background:#eeeae1;color:#526d5c}
+.bibletext{font:19px/1.6 Georgia;margin-top:12px}
+textarea{
+ width:100%;min-height:120px;border:1px solid #e4e6de;
+ border-radius:14px;padding:14px;font:14px Arial;
+ background:#fafaf7;resize:vertical
+}
+.nav{
+ position:fixed;bottom:0;left:0;right:0;background:white;
+ border-top:1px solid #e9e9e4;display:flex;
+ justify-content:space-around;padding:10px 3px;
+ padding-bottom:max(10px,env(safe-area-inset-bottom));z-index:100
+}
+.nav button{
+ background:transparent;border:0;color:#849087;
+ padding:8px 10px;font-size:11px;flex:1
+}
+.nav button.active{color:#45664e;font-weight:bold}
+.nav span{display:block;font-size:20px;margin-bottom:5px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="top">A LITTLE SPACE FOR YOUR FAITH</div>
+ <h1>Hello, Angel.</h1>
+ <p>A quiet little place to pause, pray, and remember God's promises.</p>
+ <div class="name" style="margin-top:12px">One day at a time.</div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+ <div class="feature">
+  <small id="dailyRef">DAILY VERSE</small>
+  <h2 id="dailyVerse">Loading...</h2>
+  <p id="dailyMessage"></p>
+  <button class="light" onclick="dailyEncouragement()">Another reminder →</button>
+ </div>
+
+ <h2 class="section-title">What do you need today?</h2>
+ <div class="grid">
+  <button class="mood" onclick="openVerse('tired')"><span>☁</span>When I'm tired</button>
+  <button class="mood" onclick="openVerse('sad')"><span>♡</span>When I'm sad</button>
+  <button class="mood" onclick="openVerse('fear')"><span>✧</span>When I'm afraid</button>
+  <button class="mood" onclick="openVerse('strength')"><span>✿</span>When I'm weak</button>
+  <button class="mood" onclick="openVerse('peace')"><span>☾</span>When I need peace</button>
+  <button class="mood" onclick="openVerse('hope')"><span>☀</span>When I need hope</button>
+ </div>
+
+ <div id="display" class="card" style="display:none;margin-top:20px">
+  <p class="ref" id="category"></p>
+  <div class="verse">
+   <blockquote id="quote"></blockquote>
+   <div class="ref" id="reference"></div>
+  </div>
+  <p id="encouragement" class="muted" style="margin-top:17px"></p>
+  <button class="action" onclick="anotherVerse()">Another verse</button>
+  <button class="back" onclick="closeVerse()">Close</button>
+ </div>
+
+ <h2 class="section-title">A little encouragement</h2>
+ <div class="card">
+  <p class="bibletext">"Be still, and know that I am God."</p>
+  <p class="ref" style="margin-top:12px">PSALM 46:10 • KJV</p>
+ </div>
+</section>
+
+<!-- BIBLE -->
+<section id="bible" class="page">
+ <h2 class="section-title">Bible Corner</h2>
+ <p class="muted">Little reminders from the Word of God.</p>
+
+ <div id="bibleList"></div>
+</section>
+
+<!-- PRAYER -->
+<section id="prayer" class="page">
+ <h2 class="section-title">Prayer Room</h2>
+ <div class="card">
+  <p style="font:22px Georgia">Take a moment with God.</p>
+  <p class="muted">You don't need perfect words. Just speak honestly to Him.</p>
+  <p style="font:16px/1.9 Georgia">
+   Heavenly Father, thank You for this day. Please guide my heart,
+   give me strength when I feel weak, peace when I feel troubled,
+   and wisdom in every decision. Help me trust Your Word and remain
+   faithful to You. In Jesus' name, Amen.
+  </p>
+ </div>
+ <div class="card">
+  <p class="section-title" style="margin-top:0">My prayer today</p>
+  <textarea id="myPrayer" placeholder="Write your prayer here..."></textarea>
+  <button class="action" onclick="clearPrayer()">Clear prayer</button>
+ </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="page">
+ <h2 class="section-title">A little note for Angel</h2>
+ <div class="card">
+  <p style="font:21px Georgia">Dear Angel,</p>
+  <p class="muted" style="margin-top:15px">
+   I hope this little app reminds you to keep going in your walk
+   with God. Don't forget to pray, read His Word, and trust Him
+   even when things become difficult. You don't have to have
+   everything figured out. Just keep growing in faith, one day
+   at a time.
+  </p>
+  <p style="font:italic 17px Georgia;color:#66836d;margin-top:20px">
+   Keep the faith.
+  </p>
+ </div>
+ <div class="card">
+  <p class="ref">A FINAL REMINDER</p>
+  <p class="bibletext">God's grace is sufficient. His promises remain true.</p>
+ </div>
+</section>
+
+</main>
+
+<nav class="nav">
+ <button class="active" onclick="tab('home',this)"><span>⌂</span>Home</button>
+ <button onclick="tab('bible',this)"><span>▤</span>Bible</button>
+ <button onclick="tab('prayer',this)"><span>♡</span>Prayer</button>
+ <button onclick="tab('about',this)"><span>✧</span>About</button>
+</nav>
+
+<script>
+
+// NAVIGATION
+function tab(id,button){
+ document.querySelectorAll('.page').forEach(page=>{
+  page.classList.remove('active');
+ });
+ document.getElementById(id).classList.add('active');
+
+ document.querySelectorAll('.nav button').forEach(btn=>{
+  btn.classList.remove('active');
+ });
+ button.classList.add('active');
+
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// DAILY VERSES
+const dailyVerses=[
+ {verse:"The LORD is my shepherd; I shall not want.",ref:"Psalm 23:1",message:"Remember that God is your shepherd. He knows what you need."},
+ {verse:"Fear thou not; for I am with thee.",ref:"Isaiah 41:10",message:"Whatever happens today, remember that God is with you."},
+ {verse:"Be still, and know that I am God.",ref:"Psalm 46:10",message:"Take a breath. Rest your heart and trust God."},
+ {verse:"I can do all things through Christ which strengtheneth me.",ref:"Philippians 4:13",message:"You can find strength in Christ, even on difficult days."},
+ {verse:"The LORD is nigh unto them that are of a broken heart.",ref:"Psalm 34:18",message:"God understands even the feelings you cannot put into words."},
+ {verse:"Trust in the LORD with all thine heart.",ref:"Proverbs 3:5",message:"You don't need to understand everything. Keep trusting Him."},
+ {verse:"My grace is sufficient for thee.",ref:"2 Corinthians 12:9",message:"God's grace is enough for every season of your life."},
+ {verse:"Cast thy burden upon the LORD, and he shall sustain thee.",ref:"Psalm 55:22",message:"You can give your worries to God. He cares for you."},
+ {verse:"The joy of the LORD is your strength.",ref:"Nehemiah 8:10",message:"Let your joy and strength be found in God."},
+ {verse:"For with God nothing shall be impossible.",ref:"Luke 1:37",message:"Keep trusting God's wisdom and power."},
+ {verse:"Commit thy way unto the LORD; trust also in him.",ref:"Psalm 37:5",message:"Let God guide your steps, one day at a time."},
+ {verse:"In every thing give thanks.",ref:"1 Thessalonians 5:18",message:"Even in ordinary days, there is always a reason to thank God."}
+];
+
+function loadDaily(){
+ const today=new Date();
+ const start=new Date(2026,0,1);
+ const date=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ const days=Math.floor((date-start)/86400000);
+ const i=((days%dailyVerses.length)+dailyVerses.length)%dailyVerses.length;
+ const item=dailyVerses[i];
+
+ document.getElementById('dailyVerse').textContent='"'+item.verse+'"';
+ document.getElementById('dailyRef').textContent='DAILY VERSE • '+item.ref;
+ document.getElementById('dailyMessage').textContent=item.message;
+}
+
+function dailyEncouragement(){
+ const reminders=[
+  "Keep praying. God hears you.",
+  "Small steps of faith are still steps forward.",
+  "God is still working, even when you cannot see it.",
+  "Take your time. Grow in grace.",
+  "You can always come to God in prayer.",
+  "Let your heart rest in God's promises."
+ ];
+ const item=reminders[Math.floor(Math.random()*reminders.length)];
+ document.getElementById('dailyMessage').textContent=item;
+}
+
+// MOOD VERSES
+const verses={
+ tired:[
+ ["Come unto me, all ye that labour and are heavy laden, and I will give you rest.","Matthew 11:28","It's okay to rest. You don't need to carry everything by yourself. Bring your burdens to God."],
+ ["My grace is sufficient for thee: for my strength is made perfect in weakness.","2 Corinthians 12:9","Even when you feel tired, God's grace is enough."]
+ ],
+ sad:[
+ ["The LORD is nigh unto them that are of a broken heart.","Psalm 34:18","God knows your heart, even the things you cannot explain."],
+ ["Weeping may endure for a night, but joy cometh in the morning.","Psalm 30:5","Your difficult days are not the end of your story."]
+ ],
+ fear:[
+ ["Fear thou not; for I am with thee.","Isaiah 41:10","You can face uncertainty while trusting that God is with you."],
+ ["What time I am afraid, I will trust in thee.","Psalm 56:3","When fear comes, remember to put your trust in God."]
+ ],
+ strength:[
+ ["I can do all things through Christ which strengtheneth me.","Philippians 4:13","You can depend on Christ when your own strength feels small."],
+ ["The joy of the LORD is your strength.","Nehemiah 8:10","Let your joy and strength be found in God."]
+ ],
+ peace:[
+ ["Peace I leave with you, my peace I give unto you.","John 14:27","Take a moment to pray and remember God's peace."],
+ ["Be still, and know that I am God.","Psalm 46:10","Slow down. You don't need to figure everything out right now."]
+ ],
+ hope:[
+ ["For with God nothing shall be impossible.","Luke 1:37","Keep believing and trusting God's wisdom and power."],
+ ["Be of good courage, and he shall strengthen your heart.","Psalm 31:24","Keep your faith. There is still reason to hope."]
+ ]
+};
+
+let current='tired';
+let index=0;
+
+function openVerse(type){
+ current=type;
+ index=0;
+ showVerse();
+}
+
+function showVerse(){
+ const v=verses[current][index];
+
+ document.getElementById('category').textContent=current.toUpperCase();
+ document.getElementById('quote').textContent='"'+v[0]+'"';
+ document.getElementById('reference').textContent=v[1]+' • KJV';
+ document.getElementById('encouragement').textContent=v[2];
+
+ const display=document.getElementById('display');
+ display.style.display='block';
+ display.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function anotherVerse(){
+ index=(index+1)%verses[current].length;
+ showVerse();
+}
+
+function closeVerse(){
+ document.getElementById('display').style.display='none';
+}
+
+// BIBLE CORNER
+const bibleItems=[
+ ["PSALM 23:1","The LORD is my shepherd; I shall not want."],
+ ["PROVERBS 3:5","Trust in the LORD with all thine heart."],
+ ["ISAIAH 41:10","Fear thou not; for I am with thee."],
+ ["PHILIPPIANS 4:6","Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God."],
+ ["JOSHUA 1:9","Be strong and of a good courage."],
+ ["ROMANS 8:28","All things work together for good to them that love God."]
+];
+
+function buildBible(){
+ const list=document.getElementById('bibleList');
+ bibleItems.forEach(item=>{
+  const card=document.createElement('div');
+  card.className='card';
+
+  const ref=document.createElement('p');
+  ref.className='ref';
+  ref.textContent=item[0];
+
+  const quote=document.createElement('p');
+  quote.className='bibletext';
+  quote.textContent='"'+item[1]+'"';
+
+  card.append(ref,quote);
+  list.appendChild(card);
+ });
+}
+
+// PRAYER
+function clearPrayer(){
+ document.getElementById('myPrayer').value='';
+}
+
+// START
+buildBible();
+loadDaily();
+
+</script>
+</body>
+</html>
